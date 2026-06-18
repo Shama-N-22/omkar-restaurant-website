@@ -1,0 +1,1957 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Omkar Family Restaurant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- TAILWIND CONFIGURATION -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                creme: "#FFFDD0" /* Bright Creme */,
+                cremeDark: "#e6e4bb" /* Muted Creme */,
+                violetBlack: "#0d0415" /* Darkest Violet Black Mix */,
+                violetPanel: "#160822" /* Slightly lighter for cards */,
+                violetBorder: "#2d114c" /* Border color */,
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- PROCESSED AS TAILWIND CSS TO PREVENT WHITE BACKGROUND FALLBACK -->
+    <style type="text/tailwindcss">
+      * {
+        box-sizing: border-box;
+      }
+      .heading-font {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* VIEW SWITCHER LOGIC */
+      .page-view {
+        display: none;
+        opacity: 0;
+        animation: fadeIn 0.5s forwards;
+      }
+      .page-view.active {
+        display: block;
+        opacity: 1;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* CURTAIN EFFECT */
+      #brand-curtain {
+        transition:
+          opacity 0.8s ease,
+          transform 0.8s ease;
+      }
+      #brand-curtain.lifted {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(1.04);
+      }
+
+      .curtain-particle {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        animation: floatParticle linear infinite;
+        opacity: 0.15;
+      }
+      @keyframes floatParticle {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.2;
+        }
+        90% {
+          opacity: 0.2;
+        }
+        100% {
+          transform: translateY(-100px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+      .swirl-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 253, 208, 0.15);
+        animation: expandRing 3s ease-out infinite;
+        pointer-events: none;
+      }
+      @keyframes expandRing {
+        0% {
+          transform: scale(0.8);
+          opacity: 0.5;
+        }
+        100% {
+          transform: scale(2.5);
+          opacity: 0;
+        }
+      }
+
+      /* UNIFIED GLASS BUTTONS FOR LANDING PAGE (WHITE TEXT ONLY HERE) */
+      .btn-glass {
+        background: rgba(13, 4, 21, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid theme("colors.brand.violetBorder");
+        color: #ffffff; /* Explicitly White text for these two buttons */
+        font-family: "Playfair Display", serif;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 16px 32px;
+        border-radius: 16px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+      @media (min-width: 640px) {
+        .btn-glass {
+          width: auto;
+        }
+      }
+      .btn-glass:hover {
+        background: rgba(255, 253, 208, 0.08);
+        border-color: theme("colors.brand.creme");
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(255, 253, 208, 0.15);
+      }
+
+      /* MARQUEE */
+      .marquee-track {
+        display: flex;
+        gap: 0;
+        width: max-content;
+        animation: marquee 25s linear infinite;
+      }
+      .marquee-track:hover {
+        animation-play-state: paused;
+      }
+      @keyframes marquee {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* NAV LINK HOVER */
+      .nav-link {
+        position: relative;
+        cursor: pointer;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: theme("colors.brand.creme");
+        transition: width 0.3s;
+        border-radius: 2px;
+      }
+      .nav-link:hover::after,
+      .nav-link.active::after {
+        width: 100%;
+      }
+      .nav-link.active {
+        color: theme("colors.brand.creme");
+      }
+
+      /* FLOATING ANIMATIONS */
+      @keyframes floatSlow {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      .float-anim {
+        animation: floatSlow 4s ease-in-out infinite;
+      }
+
+      /* MENU SPECIFICS */
+      .menu-scroller {
+        max-height: 450px;
+        overflow-y: auto;
+        padding-right: 8px;
+        overscroll-behavior: contain;
+      }
+      .menu-scroller::-webkit-scrollbar {
+        width: 4px;
+      }
+      .menu-scroller::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .menu-scroller::-webkit-scrollbar-thumb {
+        background: theme("colors.brand.violetBorder");
+        border-radius: 4px;
+      }
+      .menu-scroller::-webkit-scrollbar-thumb:hover {
+        background: theme("colors.brand.creme");
+      }
+
+      .menu-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 4px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        transition: background 0.3s;
+      }
+      .menu-item:hover {
+        background: rgba(255, 253, 208, 0.05);
+      }
+      .item-dots {
+        flex-grow: 1;
+        border-bottom: 1px dotted theme("colors.brand.violetBorder");
+        margin: 0 15px;
+        position: relative;
+        top: -4px;
+        opacity: 0.6;
+      }
+
+      /* GALLERY GRID */
+      .contrast-grid:hover .grid-item {
+        opacity: 0.3;
+        filter: grayscale(50%) blur(1px);
+        transform: scale(0.96);
+      }
+      .contrast-grid .grid-item:hover {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: scale(1.03) !important;
+        border-color: theme("colors.brand.creme") !important;
+        box-shadow: 0 0 30px rgba(255, 253, 208, 0.15);
+        z-index: 2;
+      }
+      .grid-item {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: zoom-in;
+      }
+
+      /* LIGHTBOX & REVIEWS */
+      #lightbox {
+        transition: opacity 0.3s ease;
+      }
+      #lightbox.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+      #lightbox-img {
+        transition: transform 0.3s ease;
+      }
+
+      .review-square {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 280px;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .review-square.expanded {
+        height: auto;
+        min-height: 280px;
+        border-color: rgba(255, 253, 208, 0.3);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* TOAST NOTIFICATION */
+      #toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translate(-50%, 80px);
+        z-index: 9999;
+        background: theme("colors.brand.violetPanel");
+        border: 1px solid theme("colors.brand.violetBorder");
+        color: theme("colors.brand.creme");
+        padding: 14px 24px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: bold;
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        pointer-events: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        white-space: nowrap;
+      }
+      #toast.show {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+    </style>
+  </head>
+
+  <!-- GUARANTEED DARK VIOLET-BLACK BACKGROUND ON THE ENTIRE PAGE -->
+  <body
+    class="bg-brand-violetBlack text-brand-cremeDark font-['Plus_Jakarta_Sans'] antialiased scroll-smooth overflow-hidden"
+  >
+    <!-- ══════════════════════════════════════════
+     TRANSPARENT CURTAIN PAGE (LANDING)
+══════════════════════════════════════════ -->
+    <div
+      id="brand-curtain"
+      class="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden px-4 select-none"
+      style="
+        background: radial-gradient(ellipse at center, #160822 0%, #0d0415 70%);
+      "
+    >
+      <!-- Creme particles -->
+      <div
+        class="curtain-particle z-10"
+        style="
+          width: 8px;
+          height: 8px;
+          background: #fffdd0;
+          left: 15%;
+          animation-duration: 7s;
+          animation-delay: 0s;
+        "
+      ></div>
+      <div
+        class="curtain-particle z-10"
+        style="
+          width: 5px;
+          height: 5px;
+          background: #e6e4bb;
+          left: 35%;
+          animation-duration: 9s;
+          animation-delay: 1s;
+        "
+      ></div>
+      <div
+        class="curtain-particle z-10"
+        style="
+          width: 10px;
+          height: 10px;
+          background: #fffdd0;
+          left: 60%;
+          animation-duration: 6s;
+          animation-delay: 2s;
+        "
+      ></div>
+      <div
+        class="curtain-particle z-10"
+        style="
+          width: 7px;
+          height: 7px;
+          background: #e6e4bb;
+          left: 25%;
+          animation-duration: 10s;
+          animation-delay: 1.5s;
+        "
+      ></div>
+
+      <div
+        class="swirl-ring z-10"
+        style="width: 200px; height: 200px; animation-delay: 0s"
+      ></div>
+      <div
+        class="swirl-ring z-10"
+        style="width: 200px; height: 200px; animation-delay: 1s"
+      ></div>
+
+      <div
+        class="relative z-20 text-center space-y-6 sm:space-y-8 px-4 max-w-lg w-full flex flex-col items-center"
+      >
+        <div class="space-y-2">
+          <h1
+            class="heading-font text-4xl sm:text-5xl font-bold text-brand-creme tracking-tight italic"
+          >
+            Omkar Family Restaurant
+          </h1>
+          <p
+            class="text-brand-cremeDark text-[10px] sm:text-xs font-bold tracking-[0.25em] sm:tracking-[0.3em] uppercase mt-2"
+          >
+            Moodbidri
+          </p>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-center">
+          <span
+            class="text-[11px] sm:text-xs font-semibold text-brand-cremeDark bg-black/40 border border-brand-violetBorder px-3.5 py-1.5 rounded-full"
+            >🌊 Authentic Coastal</span
+          >
+          <span class="text-brand-creme font-bold hidden sm:inline">·</span>
+          <span
+            class="text-[11px] sm:text-xs font-semibold text-brand-cremeDark bg-black/40 border border-brand-violetBorder px-3.5 py-1.5 rounded-full"
+            >🔥 Pure Spices</span
+          >
+        </div>
+
+        <!-- THE TWO UNIFIED GLASS BUTTONS (White Text applied via CSS) -->
+        <div
+          class="flex flex-col sm:flex-row gap-4 pt-4 w-full justify-center max-w-sm mx-auto"
+        >
+          <button onclick="enterSite('menu')" class="btn-glass">
+            <i class="fa-solid fa-book-open"></i> View Menu
+          </button>
+          <button onclick="enterSite('store')" class="btn-glass">
+            <i class="fa-solid fa-store"></i> Our Store
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SHARED NAVIGATION BAR
+══════════════════════════════════════════ -->
+    <nav
+      class="sticky top-0 z-50 bg-brand-violetBlack/95 backdrop-blur-md border-b border-brand-violetBorder"
+    >
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="heading-font text-xl sm:text-2xl font-bold text-brand-creme tracking-wide"
+          >
+            Omkar Family Restaurant
+          </div>
+        </div>
+        <div
+          class="hidden md:flex items-center gap-7 text-sm font-medium text-brand-cremeDark"
+        >
+          <span
+            onclick="switchTab('menu')"
+            id="tab-menu"
+            class="nav-link transition uppercase tracking-wider font-bold"
+            >Menu</span
+          >
+          <span
+            onclick="switchTab('store')"
+            id="tab-store"
+            class="nav-link transition uppercase tracking-wider font-bold"
+            >Our Store</span
+          >
+        </div>
+        <div class="hidden md:flex items-center gap-2.5">
+          <a
+            href="https://maps.app.goo.gl/rYMfKUfGqZsoWK8R6?g_st=aw"
+            target="_blank"
+            class="bg-brand-violetPanel text-brand-cremeDark border border-brand-violetBorder hover:bg-brand-violetBorder px-4 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-location-dot text-brand-creme"></i> Maps
+          </a>
+        </div>
+        <button
+          class="md:hidden text-brand-cremeDark hover:text-brand-creme p-2"
+          onclick="
+            document.getElementById('mobile-menu').classList.toggle('open')
+          "
+        >
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+      <div
+        id="mobile-menu"
+        class="md:hidden bg-brand-violetPanel border-t border-brand-violetBorder"
+      >
+        <div class="px-4 py-4 flex flex-col gap-2">
+          <span
+            onclick="
+              switchTab('menu');
+              document.getElementById('mobile-menu').classList.remove('open');
+            "
+            class="text-brand-cremeDark text-sm font-medium py-3 px-4 rounded-lg hover:bg-brand-violetBlack transition cursor-pointer"
+            >Menu</span
+          >
+          <span
+            onclick="
+              switchTab('store');
+              document.getElementById('mobile-menu').classList.remove('open');
+            "
+            class="text-brand-cremeDark text-sm font-medium py-3 px-4 rounded-lg hover:bg-brand-violetBlack transition cursor-pointer"
+            >Our Store</span
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════════
+     VIEW 1: MENU
+══════════════════════════════════════════ -->
+    <div id="view-menu" class="page-view pb-0">
+      <section
+        class="py-12 max-w-6xl mx-auto px-4 sm:px-6 border-b border-brand-violetBorder space-y-12"
+      >
+        <div class="text-center space-y-2 mb-4 reveal">
+          <span
+            class="text-xs font-bold uppercase tracking-widest text-brand-creme bg-brand-violetBorder/30 px-3 py-1 rounded-full border border-brand-violetBorder inline-block"
+            >The Grand Menu</span
+          >
+          <h2
+            class="heading-font text-3xl sm:text-4xl font-bold text-brand-creme mt-2"
+          >
+            Authentic Flavors
+          </h2>
+          <p class="text-brand-cremeDark text-sm max-w-md mx-auto">
+            Explore our extensive range of coastal, tandoori, and indian
+            curries.
+          </p>
+        </div>
+
+        <!-- DYNAMIC BANNER -->
+        <div
+          class="relative w-full max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-brand-violetBorder reveal"
+        >
+          <img
+            id="menu-hero-img"
+            src="dish3.jpeg"
+            alt=""
+            class="w-full h-64 sm:h-80 object-cover object-center transition duration-700 hover:scale-105"
+          />
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-brand-violetBlack via-brand-violetBlack/80 to-transparent"
+          ></div>
+          <div
+            class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10"
+          >
+            <h3
+              id="menu-hero-title"
+              class="heading-font text-2xl sm:text-4xl font-bold text-brand-creme tracking-wide drop-shadow-lg"
+            >
+              Today's Fresh <span class="text-brand-cremeDark">Catch</span>
+            </h3>
+            <p
+              id="menu-hero-subtitle"
+              class="text-brand-cremeDark text-xs sm:text-sm mt-2 max-w-md font-medium tracking-wide uppercase"
+            >
+              Tawa Fry • Rava Fry • Naked Fry • Ghee Roast
+            </p>
+            <div
+              id="menu-hero-tag"
+              class="mt-6 text-[10px] text-brand-violetBlack font-bold tracking-widest uppercase bg-brand-creme px-4 py-2 rounded-full"
+            >
+              Exploring Seafood Menu
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-WAY TEXT MENU SWITCHER CONTROLS -->
+        <div
+          class="max-w-2xl mx-auto flex bg-brand-violetPanel p-1.5 rounded-xl border border-brand-violetBorder shadow-xl reveal mt-10 gap-1"
+        >
+          <button
+            id="btn-veg"
+            onclick="showMenuCategory('veg')"
+            class="flex-1 text-xs sm:text-[13px] font-bold py-3 rounded-lg transition duration-300 text-brand-cremeDark hover:text-brand-creme"
+          >
+            [ Veg Menu ]
+          </button>
+          <button
+            id="btn-nonveg"
+            onclick="showMenuCategory('nonveg')"
+            class="flex-1 text-xs sm:text-[13px] font-bold py-3 rounded-lg transition duration-300 text-brand-cremeDark hover:text-brand-creme"
+          >
+            [ Non-Veg ]
+          </button>
+          <button
+            id="btn-seafood"
+            onclick="showMenuCategory('seafood')"
+            class="flex-1 text-xs sm:text-[13px] font-bold py-3 rounded-lg transition duration-300 bg-brand-creme text-brand-violetBlack"
+          >
+            [ Seafood & Extras ]
+          </button>
+        </div>
+
+        <!-- MENU CONTENTS -->
+        <div class="max-w-5xl mx-auto pb-12 reveal">
+          <!-- VEG MENU -->
+          <div
+            id="cat-veg"
+            class="bg-brand-violetPanel border border-brand-violetBorder p-6 sm:p-8 rounded-2xl hidden"
+          >
+            <div
+              class="flex items-center justify-between border-b border-brand-violetBorder pb-4 mb-4"
+            >
+              <h3
+                class="heading-font text-lg font-bold text-brand-creme tracking-wide"
+              >
+                <i class="fa-solid fa-leaf text-green-500 mr-2"></i> Pure Veg
+                Menu
+              </h3>
+            </div>
+            <div class="menu-scroller grid grid-cols-1 md:grid-cols-2 gap-x-12">
+              <div>
+                <h4
+                  class="text-brand-cremeDark font-bold heading-font mb-2 pt-2"
+                >
+                  Veg Starters
+                </h4>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Gobi Manchurian / Chilly
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹100</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Gobi 65
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹120</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Mushroom Chilly / Manchurian
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹140</span
+                  >
+                </div>
+                <div class="menu-item border-l-2 border-brand-creme pl-2">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Mushroom Ghee Roast
+                      <i
+                        class="fa-solid fa-star text-[10px] text-yellow-500"
+                      ></i>
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹180</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Paneer Chilly / Pepper Fry
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹140</span
+                  >
+                </div>
+                <div class="menu-item border-l-2 border-brand-creme pl-2">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Paneer Ghee Roast
+                      <i
+                        class="fa-solid fa-star text-[10px] text-yellow-500"
+                      ></i>
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹180</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Paneer Tikka
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹200</span
+                  >
+                </div>
+              </div>
+              <div class="mt-6 md:mt-0">
+                <h4
+                  class="text-brand-cremeDark font-bold heading-font mb-2 pt-2"
+                >
+                  Veg Main Dish
+                </h4>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Dal Fry / Dal Tadka
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹120/140</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Veg Kolhapuri / Kadai
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹180</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Paneer Butter Masala
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹180</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Paneer Tikka Masala
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹200</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Mushroom Masala / Kadai
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹180</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NON-VEG MENU -->
+          <div
+            id="cat-nonveg"
+            class="bg-brand-violetPanel border border-brand-violetBorder p-6 sm:p-8 rounded-2xl hidden"
+          >
+            <div
+              class="flex items-center justify-between border-b border-brand-violetBorder pb-4 mb-4"
+            >
+              <h3
+                class="heading-font text-lg font-bold text-brand-creme tracking-wide"
+              >
+                <i class="fa-solid fa-drumstick-bite text-[#f87171] mr-2"></i>
+                Non-Veg Menu
+              </h3>
+            </div>
+            <div class="menu-scroller grid grid-cols-1 md:grid-cols-2 gap-x-12">
+              <div>
+                <h4
+                  class="text-brand-cremeDark font-bold heading-font mb-2 pt-2"
+                >
+                  Chicken & Mutton Starters
+                </h4>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Sukka / Pulimunchi
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹150</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Tawa Fry / Pepper
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹190</span
+                  >
+                </div>
+                <div class="menu-item border-l-2 border-brand-creme pl-2">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Ghee Roast
+                      <i
+                        class="fa-solid fa-star text-[10px] text-yellow-500"
+                      ></i>
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹240</span
+                  >
+                </div>
+                <div class="menu-item border-l-2 border-brand-creme pl-2">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Omkar Special Chicken
+                      <i
+                        class="fa-solid fa-star text-[10px] text-yellow-500"
+                      ></i>
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹260</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Tandoori Chicken (Half/Full)
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹220/400</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Mutton Sukka / Ghee Roast
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >Ask</span
+                  >
+                </div>
+              </div>
+              <div class="mt-6 md:mt-0">
+                <h4
+                  class="text-brand-cremeDark font-bold heading-font mb-2 pt-2"
+                >
+                  Non-Veg Main Course
+                </h4>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Masala
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹220</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Butter / Tikka Masala
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹230/240</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Rogan Josh
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹250</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Chicken Biriyani (Half/Full)
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹90/160</span
+                  >
+                </div>
+                <div class="menu-item border-l-2 border-brand-creme pl-2">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Omkar Special Biriyani
+                      <i
+                        class="fa-solid fa-star text-[10px] text-yellow-500"
+                      ></i>
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹240</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Egg Masala / Ghee Roast
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹90/150</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEAFOOD & EXTRAS -->
+          <div
+            id="cat-seafood"
+            class="bg-brand-violetPanel border border-brand-violetBorder p-6 sm:p-8 rounded-2xl"
+          >
+            <div
+              class="flex items-center justify-between border-b border-brand-violetBorder pb-4 mb-4"
+            >
+              <h3
+                class="heading-font text-lg font-bold text-brand-creme tracking-wide"
+              >
+                <i class="fa-solid fa-fish text-blue-400 mr-2"></i> Seafood,
+                Breads & Soups
+              </h3>
+            </div>
+            <div class="menu-scroller grid grid-cols-1 md:grid-cols-2 gap-x-12">
+              <div>
+                <h4
+                  class="text-brand-cremeDark font-bold heading-font mb-2 pt-2"
+                >
+                  Fresh Catch
+                </h4>
+                <div class="menu-item border-l-2 border-brand-creme pl-2">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      King Fish / Pomfret / Prawns
+                      <i
+                        class="fa-solid fa-star text-[10px] text-yellow-500"
+                      ></i>
+                    </h4>
+                    <p class="text-[10px] text-brand-cremeDark uppercase mt-1">
+                      Tawa / Rava / Ghee Roast
+                    </p>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >Ask</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Koddai / Kaane / Ade
+                    </h4>
+                    <p class="text-[10px] text-brand-cremeDark uppercase mt-1">
+                      Authentic Delicacy
+                    </p>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >Ask</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Bangude / Muru / Disco
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >Ask</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Fresh Crab Masala / Roast
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >Ask</span
+                  >
+                </div>
+              </div>
+              <div class="mt-6 md:mt-0">
+                <h4
+                  class="text-brand-cremeDark font-bold heading-font mb-2 pt-2"
+                >
+                  Breads & Soups
+                </h4>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Roti / Butter Roti
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹25/30</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Naan / Butter Naan
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹35/40</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Garlic Naan / Butter Garlic
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹45/50</span
+                  >
+                </div>
+                <div class="menu-item">
+                  <div class="pr-4">
+                    <h4 class="text-sm font-semibold text-brand-creme">
+                      Veg / Chicken Manchow Soup
+                    </h4>
+                  </div>
+                  <span class="item-dots"></span
+                  ><span class="text-sm font-bold text-brand-cremeDark"
+                    >₹70/90</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer for Menu View -->
+      <footer
+        class="bg-brand-violetBlack border-t border-brand-violetBorder pt-14 pb-8"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-12">
+            <div class="space-y-4">
+              <div class="heading-font text-2xl font-bold text-white">
+                Omkar.
+              </div>
+              <div
+                class="text-[10px] text-brand-creme font-bold tracking-widest uppercase"
+              >
+                Family Restaurant
+              </div>
+              <p class="text-stone-400 text-sm leading-relaxed max-w-sm">
+                Authentic Indian and Coastal Cuisine served in a warm, welcoming
+                family environment. Pure flavors, rich traditions.
+              </p>
+            </div>
+            <div>
+              <h4
+                class="text-xs font-bold text-white uppercase tracking-widest mb-5"
+              >
+                Navigation
+              </h4>
+              <ul class="space-y-3">
+                <li>
+                  <a
+                    onclick="switchTab('menu')"
+                    class="cursor-pointer text-stone-400 text-sm hover:text-brand-creme transition"
+                    >View Menu</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://maps.app.goo.gl/rYMfKUfGqZsoWK8R6?g_st=aw"
+                    target="_blank"
+                    class="text-stone-400 text-sm hover:text-brand-creme transition"
+                    >Google Maps Route</a
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="border-t border-brand-violetBorder pt-6 text-center">
+            <p class="text-stone-500 text-xs">
+              © 2026 Omkar Family Restaurant. All Rights Reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     VIEW 2: OUR STORE (Story, Pics, Reviews)
+══════════════════════════════════════════ -->
+    <div id="view-store" class="page-view pb-0">
+      <!-- STORY SECTION -->
+      <section
+        class="py-16 lg:py-24 max-w-6xl mx-auto px-4 sm:px-6 border-b border-brand-violetBorder"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- Text Side -->
+          <div
+            class="lg:col-span-6 space-y-5 text-center lg:text-left order-1 reveal"
+          >
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-brand-creme bg-brand-violetBorder/30 px-3 py-1 rounded-full border border-brand-violetBorder inline-block"
+              >Our Heritage</span
+            >
+            <h2
+              class="heading-font text-3xl sm:text-4xl font-bold text-brand-creme leading-tight"
+            >
+              A Tradition of <span class="text-brand-cremeDark">Taste</span>
+            </h2>
+            <div
+              class="w-12 h-0.5 bg-gradient-to-r from-brand-creme to-transparent mx-auto lg:mx-0"
+            ></div>
+
+            <!-- Emotional Story -->
+            <div
+              class="space-y-4 text-brand-cremeDark text-sm sm:text-base leading-relaxed italic"
+            >
+              <p>
+                Our story is rooted in family traditions, cherished recipes, and
+                a love for bringing people together around good food.
+              </p>
+              <p>
+                Every dish is prepared with fresh ingredients, authentic
+                flavors, and the same care we would offer our own loved ones.
+              </p>
+              <p>
+                Here, a meal is a celebration of community, laughter, and bonds
+                that grow stronger over shared food.
+              </p>
+              <p>
+                Step inside, take a seat, and let us treat you to an
+                unforgettable feast that feels just like home.
+              </p>
+            </div>
+          </div>
+
+          <!-- Floating Image & Video Cards -->
+          <div class="lg:col-span-6 order-2 reveal">
+            <div class="relative w-full max-w-lg mx-auto">
+              <div
+                class="absolute -inset-4 bg-brand-creme/5 rounded-3xl blur-3xl"
+              ></div>
+
+              <div class="relative z-10 grid grid-cols-2 gap-4">
+                <!-- Image Card -->
+                <div
+                  class="rounded-2xl overflow-hidden border border-brand-violetBorder shadow-2xl bg-brand-violetPanel p-1.5 float-anim"
+                  style="animation-delay: 0.5s"
+                >
+                  <div
+                    class="absolute top-4 left-4 bg-black/80 backdrop-blur-md text-brand-creme text-[9px] font-bold px-2 py-0.5 rounded z-10 uppercase tracking-wider border border-brand-creme/10"
+                  >
+                    Our Ambience
+                  </div>
+                  <img
+                    src="dish1.jpeg"
+                    class="w-full h-full object-cover aspect-[3/4] rounded-xl"
+                    alt="Omkar Ambience"
+                  />
+                </div>
+
+                <!-- Video Card (Controls available for unmute) -->
+                <div
+                  class="rounded-2xl overflow-hidden border border-brand-violetBorder shadow-2xl bg-brand-violetPanel p-1.5 float-anim"
+                >
+                  <div
+                    class="absolute top-4 left-4 bg-black/80 backdrop-blur-md text-brand-creme text-[9px] font-bold px-2 py-0.5 rounded z-10 uppercase tracking-wider border border-brand-creme/10"
+                  >
+                    Restaurant Reel
+                  </div>
+                  <video
+                    class="w-full h-full object-cover aspect-[3/4] rounded-xl"
+                    autoplay
+                    loop
+                    muted
+                    controls
+                    playsinline
+                  >
+                    <source src="reel.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARQUEE STRIP -->
+      <div
+        class="overflow-hidden border-b border-brand-violetBorder py-3 bg-brand-violetPanel/40"
+      >
+        <div
+          class="marquee-track text-xs font-bold uppercase tracking-widest text-brand-cremeDark"
+        >
+          <span class="px-8 text-brand-creme">🌶️ Authentic Spices · </span>
+          <span class="px-8 text-brand-creme">🌊 Fresh Coastal Catch · </span>
+          <span class="px-8 text-brand-creme">🍛 Family Recipes · </span>
+          <span class="px-8 text-brand-creme">🔥 Signature Ghee Roast · </span>
+          <span class="px-8 text-brand-creme">🥘 Rich Flavors · </span>
+          <span class="px-8 text-brand-creme">🍗 Tandoori Specials · </span>
+          <span class="px-8 text-brand-creme">🌶️ Authentic Spices · </span>
+          <span class="px-8 text-brand-creme">🌊 Fresh Coastal Catch · </span>
+          <span class="px-8 text-brand-creme">🍛 Family Recipes · </span>
+          <span class="px-8 text-brand-creme">🔥 Signature Ghee Roast · </span>
+        </div>
+      </div>
+
+      <!-- GALLERY SECTION -->
+      <section class="py-16 border-b border-brand-violetBorder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="text-center space-y-2 mb-12 reveal">
+            <h2
+              class="heading-font text-3xl sm:text-4xl font-bold text-brand-creme"
+            >
+              Visual <span class="text-brand-cremeDark">Feast</span>
+            </h2>
+          </div>
+          <div
+            class="contrast-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 reveal"
+          >
+            <div
+              class="grid-item overflow-hidden rounded-xl border border-brand-violetBorder bg-brand-violetPanel/20"
+              onclick="openLightbox(this.querySelector('img').src)"
+            >
+              <img
+                src="dish1.jpeg"
+                alt="Omkar Dish"
+                class="w-full h-72 object-cover"
+              />
+            </div>
+            <div
+              class="grid-item overflow-hidden rounded-xl border border-brand-violetBorder bg-brand-violetPanel/20"
+              onclick="openLightbox(this.querySelector('img').src)"
+            >
+              <img
+                src="dish2.jpeg"
+                alt="Omkar Dish"
+                class="w-full h-72 object-cover"
+              />
+            </div>
+            <div
+              class="grid-item overflow-hidden rounded-xl border border-brand-violetBorder bg-brand-violetPanel/20"
+              onclick="openLightbox(this.querySelector('img').src)"
+            >
+              <img
+                src="dish3.jpeg"
+                alt="Omkar Dish"
+                class="w-full h-72 object-cover"
+              />
+            </div>
+            <div
+              class="grid-item overflow-hidden rounded-xl border border-brand-violetBorder bg-brand-violetPanel/20"
+              onclick="openLightbox(this.querySelector('img').src)"
+            >
+              <img
+                src="dish4.jpeg"
+                alt="Omkar Dish"
+                class="w-full h-72 object-cover"
+              />
+            </div>
+            <div
+              class="grid-item overflow-hidden rounded-xl border border-brand-violetBorder bg-brand-violetPanel/20 sm:col-span-2 md:col-span-1 lg:col-span-2"
+              onclick="openLightbox(this.querySelector('img').src)"
+            >
+              <img
+                src="dish6.jpeg"
+                alt="Omkar Dish"
+                class="w-full h-72 object-cover object-center"
+              />
+            </div>
+            <div
+              class="grid-item overflow-hidden rounded-xl border border-brand-violetBorder bg-brand-violetPanel/20 sm:col-span-2 md:col-span-2 lg:col-span-2"
+              onclick="openLightbox(this.querySelector('img').src)"
+            >
+              <img
+                src="dish7.jpeg"
+                alt="Omkar Dish"
+                class="w-full h-72 object-cover object-center"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIEWS SECTION -->
+      <section class="py-16 border-b border-brand-violetBorder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="text-center space-y-2 mb-12 reveal">
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-brand-creme bg-brand-violetBorder/30 px-3 py-1 rounded-full border border-brand-violetBorder inline-block"
+              >Real Feedbacks</span
+            >
+            <h2
+              class="heading-font text-3xl sm:text-4xl font-bold text-brand-creme mt-2"
+            >
+              Guest <span class="text-brand-cremeDark">Experiences</span>
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start reveal">
+            <div
+              class="review-square bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-5"
+              id="rev-1"
+            >
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div
+                      class="w-9 h-9 bg-brand-violetBlack rounded-full flex items-center justify-center font-bold text-xs text-brand-creme border border-brand-violetBorder"
+                    >
+                      W
+                    </div>
+                    <div class="min-w-0">
+                      <h4
+                        class="text-xs font-bold text-brand-creme truncate max-w-[100px]"
+                      >
+                        Wayfarer Chic
+                      </h4>
+                      <p class="text-[10px] text-brand-cremeDark">
+                        Local Guide
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="text-[9px] text-brand-cremeDark bg-brand-violetBlack px-1.5 py-0.5 rounded border border-brand-violetBorder"
+                    >7m ago</span
+                  >
+                </div>
+                <div class="flex text-amber-400 text-[10px] gap-0.5">
+                  <i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i>
+                </div>
+                <div
+                  class="text-xs text-brand-cremeDark leading-relaxed overflow-hidden"
+                >
+                  <span class="short-text"
+                    >"Best place for seafood . I visited today and it was most
+                    yummiest fish fry ever in a hotel ❤️. I recommend muru fish
+                    fry..."</span
+                  >
+                  <span class="full-text hidden"
+                    >"Best place for seafood . I visited today and it was most
+                    yummiest fish fry ever in a hotel ❤️. I recommend muru fish
+                    fry, disco fish and ade fish. Chicken biriyani was aromatic
+                    and flavourful n mutton biriyani was delicious too. My
+                    mother liked Fish meal and butter milk 👌👌👌"</span
+                  >
+                </div>
+              </div>
+              <button
+                onclick="toggleReview('rev-1')"
+                class="read-more-btn text-[10px] font-bold text-brand-creme hover:text-brand-cremeDark mt-3 flex items-center gap-1 self-start"
+              >
+                Read More <i class="fa-solid fa-chevron-down text-[8px]"></i>
+              </button>
+            </div>
+
+            <div
+              class="review-square bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-5"
+              id="rev-2"
+            >
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div
+                      class="w-9 h-9 bg-brand-violetBlack rounded-full flex items-center justify-center font-bold text-xs text-brand-creme border border-brand-violetBorder"
+                    >
+                      H
+                    </div>
+                    <div class="min-w-0">
+                      <h4
+                        class="text-xs font-bold text-brand-creme truncate max-w-[100px]"
+                      >
+                        Hey Dom
+                      </h4>
+                      <p class="text-[10px] text-brand-cremeDark">
+                        Local Guide
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="text-[9px] text-brand-cremeDark bg-brand-violetBlack px-1.5 py-0.5 rounded border border-brand-violetBorder"
+                    >6m ago</span
+                  >
+                </div>
+                <div class="flex text-amber-400 text-[10px] gap-0.5">
+                  <i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star"></i>
+                </div>
+                <div
+                  class="text-xs text-brand-cremeDark leading-relaxed overflow-hidden"
+                >
+                  <span class="short-text"
+                    >"A must try place if you passing through this area. The sea
+                    food is very tasty, prawn biryani is awesome, muru tawa fry
+                    a definite try..."</span
+                  >
+                  <span class="full-text hidden"
+                    >"A must try place if you passing through this area. The sea
+                    food is very tasty, prawn biryani is awesome, muru tawa fry
+                    a definite try, prawn Ghee roast was also great. Service is
+                    quick, polite staff, ambience is basic amd good hygiene.
+                    Family friendly place. Would highly recommend."</span
+                  >
+                </div>
+              </div>
+              <button
+                onclick="toggleReview('rev-2')"
+                class="read-more-btn text-[10px] font-bold text-brand-creme hover:text-brand-cremeDark mt-3 flex items-center gap-1 self-start"
+              >
+                Read More <i class="fa-solid fa-chevron-down text-[8px]"></i>
+              </button>
+            </div>
+
+            <div
+              class="review-square bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-5"
+              id="rev-3"
+            >
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <div
+                      class="w-9 h-9 bg-brand-violetBlack rounded-full flex items-center justify-center font-bold text-xs text-brand-creme border border-brand-violetBorder"
+                    >
+                      A
+                    </div>
+                    <div class="min-w-0">
+                      <h4
+                        class="text-xs font-bold text-brand-creme truncate max-w-[100px]"
+                      >
+                        ashwa kedage
+                      </h4>
+                      <p class="text-[10px] text-brand-cremeDark">
+                        Local Guide
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="text-[9px] text-brand-cremeDark bg-brand-violetBlack px-1.5 py-0.5 rounded border border-brand-violetBorder"
+                    >2m ago</span
+                  >
+                </div>
+                <div class="flex text-amber-400 text-[10px] gap-0.5">
+                  <i class="fa-solid fa-star"></i
+                  ><i class="fa-solid fa-star-half-stroke"></i
+                  ><i class="fa-regular fa-star"></i
+                  ><i class="fa-regular fa-star"></i
+                  ><i class="fa-regular fa-star"></i>
+                </div>
+                <div
+                  class="text-xs text-brand-cremeDark leading-relaxed overflow-hidden"
+                >
+                  <span class="short-text"
+                    >"Food is tasty, looks clean, everybody kind to us. but this
+                    is not for the family.. we can't take our family ladies to
+                    there... Worst toilet..."</span
+                  >
+                  <span class="full-text hidden"
+                    >"Food is tasty, looks clean, everybody kind to us. but this
+                    is not for the family.. we can't take our family ladies to
+                    there... Worst toilet I have ever seen.. very dirty.. even
+                    men don't want to use that kind of washroom.. the way to
+                    washroom even worst.. please men with ladies stay away from
+                    this restaurant.."</span
+                  >
+                </div>
+              </div>
+              <button
+                onclick="toggleReview('rev-3')"
+                class="read-more-btn text-[10px] font-bold text-brand-creme hover:text-brand-cremeDark mt-3 flex items-center gap-1 self-start"
+              >
+                Read More <i class="fa-solid fa-chevron-down text-[8px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-8 text-center">
+            <a
+              href="https://maps.app.goo.gl/rYMfKUfGqZsoWK8R6?g_st=aw"
+              target="_blank"
+              class="inline-flex items-center gap-2 text-xs font-bold text-brand-creme bg-brand-violetBorder/20 border border-brand-violetBorder/40 px-5 py-2.5 rounded-xl hover:bg-brand-violetBorder/40 transition"
+            >
+              <i class="fa-brands fa-google text-[11px]"></i> Visit our Google
+              Maps Page →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+         SECTION 8: CONTACT
+    ══════════════════════════════════════════ -->
+      <section
+        id="contact"
+        class="py-20 border-b border-brand-violetBorder bg-brand-violetBlack"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="text-center space-y-2 mb-12 reveal">
+            <span
+              class="text-xs font-bold uppercase tracking-widest text-brand-creme bg-brand-violetBorder/30 px-3 py-1 rounded-full border border-brand-violetBorder inline-block"
+              >Get In Touch</span
+            >
+            <h2
+              class="heading-font text-3xl sm:text-4xl font-bold text-brand-creme mt-2"
+            >
+              Reservations <span class="text-brand-cremeDark">& Location</span>
+            </h2>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+            <div class="space-y-5 reveal">
+              <div
+                class="bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-5 flex items-center gap-4 hover:border-brand-creme/50 transition group"
+              >
+                <div
+                  class="w-12 h-12 bg-brand-violetBlack rounded-xl flex items-center justify-center text-brand-creme text-xl flex-shrink-0 group-hover:bg-brand-violetBorder transition"
+                >
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+                <div class="flex-grow">
+                  <div class="text-sm font-bold text-white">
+                    Call for Reservations
+                  </div>
+                  <div class="text-xs text-stone-400 mt-0.5">
+                    Talk directly to our restaurant manager
+                  </div>
+                  <a
+                    href="tel:+917022757645"
+                    class="text-xs text-brand-creme font-semibold mt-1 inline-block hover:underline"
+                    >+91 7022757645 →</a
+                  >
+                </div>
+              </div>
+              <div
+                class="bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-5 flex items-center gap-4 hover:border-blue-500/50 transition group"
+              >
+                <div
+                  class="w-12 h-12 bg-blue-900/20 rounded-xl flex items-center justify-center text-blue-400 text-xl flex-shrink-0 group-hover:bg-blue-900/40 transition"
+                >
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <div class="flex-grow">
+                  <div class="text-sm font-bold text-white">Find Us</div>
+                  <div class="text-xs text-stone-400 mt-0.5 leading-relaxed">
+                    Omkar Family Restaurant, Moodbidri
+                  </div>
+                  <a
+                    href="https://maps.app.goo.gl/rYMfKUfGqZsoWK8R6?g_st=aw"
+                    target="_blank"
+                    class="text-xs text-blue-400 font-semibold mt-1 inline-block hover:underline"
+                    >Launch Google Maps Navigation →</a
+                  >
+                </div>
+              </div>
+
+              <div
+                class="bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-5"
+              >
+                <h4
+                  class="text-xs font-bold text-stone-400 uppercase tracking-widest mb-4"
+                >
+                  Store Hours
+                </h4>
+                <div class="space-y-2.5">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-stone-400">Monday – Sunday</span>
+                    <span class="text-white font-medium"
+                      >11:00 AM – 11:00 PM</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simplified Form for Restaurant -->
+            <div
+              class="bg-brand-violetPanel border border-brand-violetBorder rounded-2xl p-7 space-y-5 reveal"
+            >
+              <h3 class="heading-font text-lg font-bold text-white">
+                Enquire About Party Orders
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label
+                    class="text-xs font-semibold text-stone-400 uppercase tracking-wider"
+                    >Your Name</label
+                  >
+                  <input
+                    type="text"
+                    id="cf-name"
+                    class="w-full bg-brand-violetBlack border border-brand-violetBorder rounded-xl p-3 text-brand-creme text-sm outline-none focus:border-brand-creme transition"
+                    placeholder="Name"
+                  />
+                </div>
+                <div class="space-y-1.5">
+                  <label
+                    class="text-xs font-semibold text-stone-400 uppercase tracking-wider"
+                    >Phone</label
+                  >
+                  <input
+                    type="tel"
+                    id="cf-phone"
+                    class="w-full bg-brand-violetBlack border border-brand-violetBorder rounded-xl p-3 text-brand-creme text-sm outline-none focus:border-brand-creme transition"
+                    placeholder="Phone Number"
+                  />
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label
+                  class="text-xs font-semibold text-stone-400 uppercase tracking-wider"
+                  >Your Message</label
+                >
+                <textarea
+                  id="cf-message"
+                  class="w-full bg-brand-violetBlack border border-brand-violetBorder rounded-xl p-3 text-brand-creme text-sm outline-none focus:border-brand-creme transition resize-none"
+                  rows="4"
+                  placeholder="Tell us about your event, number of pax, date..."
+                ></textarea>
+              </div>
+              <button
+                onclick="submitContactForm()"
+                class="w-full bg-brand-creme hover:bg-brand-cremeDark text-brand-violetBlack font-bold py-3.5 rounded-xl text-sm transition flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-paper-plane"></i> Send via WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+         FOOTER
+    ══════════════════════════════════════════ -->
+      <footer
+        class="bg-brand-violetBlack border-t border-brand-violetBorder pt-14 pb-8"
+      >
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-12">
+            <div class="space-y-4">
+              <div class="heading-font text-2xl font-bold text-white">
+                Omkar.
+              </div>
+              <div
+                class="text-[10px] text-brand-creme font-bold tracking-widest uppercase"
+              >
+                Family Restaurant
+              </div>
+              <p class="text-stone-400 text-sm leading-relaxed max-w-sm">
+                Authentic Indian and Coastal Cuisine served in a warm, welcoming
+                family environment. Pure flavors, rich traditions.
+              </p>
+            </div>
+            <div>
+              <h4
+                class="text-xs font-bold text-white uppercase tracking-widest mb-5"
+              >
+                Navigation
+              </h4>
+              <ul class="space-y-3">
+                <li>
+                  <a
+                    onclick="switchTab('menu')"
+                    class="cursor-pointer text-stone-400 text-sm hover:text-brand-creme transition"
+                    >View Menu</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://maps.app.goo.gl/rYMfKUfGqZsoWK8R6?g_st=aw"
+                    target="_blank"
+                    class="text-stone-400 text-sm hover:text-brand-creme transition"
+                    >Google Maps Route</a
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="border-t border-brand-violetBorder pt-6 text-center">
+            <p class="text-stone-500 text-xs">
+              © 2026 Omkar Family Restaurant. All Rights Reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     FLOATING WHATSAPP & CALL BUTTONS
+══════════════════════════════════════════ -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
+      <!-- WhatsApp Button -->
+      <a
+        href="https://wa.me/917022757645"
+        target="_blank"
+        class="w-14 h-14 bg-[#25D366] rounded-full flex flex-col items-center justify-center text-brand-violetBlack shadow-[0_0_20px_rgba(37,211,102,0.4)] hover:scale-110 transition gap-0.5 border-2 border-[#128C7E]"
+      >
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+        <span class="text-[9px] font-bold uppercase tracking-wider">Chat</span>
+      </a>
+      <!-- Call Button -->
+      <a
+        href="tel:7022757645"
+        class="w-14 h-14 bg-brand-creme rounded-full flex flex-col items-center justify-center text-brand-violetBlack shadow-[0_0_20px_rgba(255,253,208,0.4)] hover:scale-110 transition gap-0.5 border-2 border-brand-cremeDark"
+      >
+        <i class="fa-solid fa-phone text-lg"></i>
+        <span class="text-[9px] font-bold uppercase tracking-wider">Call</span>
+      </a>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     LIGHTBOX CONTAINER
+══════════════════════════════════════════ -->
+    <div
+      id="lightbox"
+      class="fixed inset-0 z-[150] bg-black/92 backdrop-blur-md flex items-center justify-center opacity-0 pointer-events-none px-4"
+      onclick="closeLightbox()"
+    >
+      <button
+        class="absolute top-5 right-5 text-brand-cremeDark hover:text-brand-creme text-2xl z-10 w-10 h-10 flex items-center justify-center bg-brand-violetPanel rounded-full border border-brand-violetBorder"
+        onclick="closeLightbox()"
+      >
+        ✕
+      </button>
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl"
+        onclick="event.stopPropagation()"
+      />
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     TOAST NOTIFICATION
+══════════════════════════════════════════ -->
+    <div id="toast"><span id="toast-msg">✓ Message sent!</span></div>
+
+    <!-- ══════════════════════════════════════════
+     JAVASCRIPT LOGIC
+══════════════════════════════════════════ -->
+    <script>
+      // --- NAVIGATION LOGIC ---
+      function enterSite(targetView) {
+        document.getElementById("brand-curtain").classList.add("lifted");
+        document.body.classList.remove("overflow-hidden");
+        switchTab(targetView);
+      }
+
+      function switchTab(viewName) {
+        document.querySelectorAll(".page-view").forEach((view) => {
+          view.classList.remove("active");
+        });
+
+        document.getElementById("view-" + viewName).classList.add("active");
+
+        document.getElementById("tab-menu").classList.remove("active");
+        document.getElementById("tab-store").classList.remove("active");
+        document.getElementById("tab-" + viewName).classList.add("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // --- DYNAMIC MENU CATEGORY SWITCHER ---
+      function showMenuCategory(catName) {
+        // Hide all categories
+        document.getElementById("cat-veg").classList.add("hidden");
+        document.getElementById("cat-nonveg").classList.add("hidden");
+        document.getElementById("cat-seafood").classList.add("hidden");
+
+        // Reset buttons
+        const btns = [
+          document.getElementById("btn-veg"),
+          document.getElementById("btn-nonveg"),
+          document.getElementById("btn-seafood"),
+        ];
+        btns.forEach((btn) => {
+          btn.className =
+            "flex-1 text-xs sm:text-[13px] font-bold py-3 rounded-lg transition duration-300 text-brand-cremeDark hover:text-brand-creme";
+        });
+
+        // Show target category & highlight button
+        document.getElementById("cat-" + catName).classList.remove("hidden");
+        document.getElementById("btn-" + catName).className =
+          "flex-1 text-xs sm:text-[13px] font-bold py-3 rounded-lg transition duration-300 bg-brand-creme text-brand-violetBlack shadow-[0_0_15px_rgba(255,253,208,0.2)]";
+
+        // --- DYNAMIC BANNER LOGIC ---
+        const heroImg = document.getElementById("menu-hero-img");
+        const heroTitle = document.getElementById("menu-hero-title");
+        const heroSubtitle = document.getElementById("menu-hero-subtitle");
+        const heroTag = document.getElementById("menu-hero-tag");
+
+        if (catName === "veg") {
+          heroImg.src = "dish1.jpeg";
+          heroTitle.innerHTML =
+            'Pure <span class="text-brand-cremeDark">Vegetarian</span>';
+          heroSubtitle.innerText = "Fresh Garden Produce • Authentic Spices";
+          heroTag.innerText = "Checking Veg Menu";
+        } else if (catName === "nonveg") {
+          heroImg.src = "dish2.jpeg";
+          heroTitle.innerHTML =
+            'Rich <span class="text-brand-cremeDark">Meats & Tandoor</span>';
+          heroSubtitle.innerText = "Signature Ghee Roasts • Clay Oven Specials";
+          heroTag.innerText = "Checking Non-Veg Menu";
+        } else if (catName === "seafood") {
+          heroImg.src = "dish3.jpeg";
+          heroTitle.innerHTML =
+            "Today's Fresh <span class='text-brand-cremeDark'>Catch</span>";
+          heroSubtitle.innerText =
+            "Tawa Fry • Rava Fry • Naked Fry • Ghee Roast";
+          heroTag.innerText = "Checking Seafood Menu";
+        }
+      }
+
+      // --- REVIEWS LOGIC ---
+      function toggleReview(id) {
+        const card = document.getElementById(id);
+        const shortText = card.querySelector(".short-text");
+        const fullText = card.querySelector(".full-text");
+        const btn = card.querySelector(".read-more-btn");
+
+        if (card.classList.contains("expanded")) {
+          card.classList.remove("expanded");
+          shortText.classList.remove("hidden");
+          fullText.classList.add("hidden");
+          btn.innerHTML =
+            'Read More <i class="fa-solid fa-chevron-down text-[8px]"></i>';
+        } else {
+          card.classList.add("expanded");
+          shortText.classList.add("hidden");
+          fullText.classList.remove("hidden");
+          btn.innerHTML =
+            'Show Less <i class="fa-solid fa-chevron-up text-[8px]"></i>';
+        }
+      }
+
+      // --- LIGHTBOX LOGIC ---
+      function openLightbox(src) {
+        document.getElementById("lightbox-img").src = src;
+        document.getElementById("lightbox").classList.add("open");
+        document.body.classList.add("overflow-hidden");
+      }
+      function closeLightbox() {
+        document.getElementById("lightbox").classList.remove("open");
+        document.body.classList.remove("overflow-hidden");
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeLightbox();
+      });
+
+      // --- CONTACT FORM LOGIC ---
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3500);
+      }
+
+      function submitContactForm() {
+        const name = document.getElementById("cf-name").value.trim();
+        const phone = document.getElementById("cf-phone").value.trim();
+        const message = document.getElementById("cf-message").value.trim();
+
+        if (!name || !phone || !message) {
+          showToast("⚠️ Please fill out all fields before sending.");
+          return;
+        }
+
+        const waText = encodeURIComponent(
+          `Hi Omkar Family Restaurant! 👋\n\n*Name:* ${name}\n*Phone:* ${phone}\n\n*Message / Party Order Inquiry:*\n${message}`,
+        );
+        window.open(`https://wa.me/917022757645?text=${waText}`, "_blank");
+
+        // Clear fields
+        document.getElementById("cf-name").value = "";
+        document.getElementById("cf-phone").value = "";
+        document.getElementById("cf-message").value = "";
+
+        showToast("✓ Redirecting to WhatsApp...");
+      }
+
+      // --- SCROLL REVEAL ANIMATIONS ---
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => observer.observe(el));
+    </script>
+  </body>
+</html>
